@@ -67,7 +67,7 @@ crea sus propios eventos y solo el administrador puede leerlos).
    flutterfire configure
    ```
    Esto reemplaza `lib/firebase_options.dart`.
-5. En `android/app/build.gradle` verifica `minSdk = 23` (o `minSdkVersion 23`).
+5. En `android/app/build.gradle` verifica que `minSdk` sea al menos 24 (el valor de `flutter.minSdkVersion`).
 6. En `android/app/src/main/AndroidManifest.xml` agrega, antes de `<application>`:
    ```xml
    <uses-permission android:name="android.permission.INTERNET"/>
