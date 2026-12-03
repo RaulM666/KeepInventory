@@ -5,16 +5,19 @@ import 'package:flutter/foundation.dart';
 
 import '../models/app_user.dart';
 import '../repositories/user_repository.dart';
+import '../services/analytics_service.dart';
 import '../services/auth_service.dart';
 
 /// Controlador de autenticación y sesión (estado global con Provider).
 class AuthController extends ChangeNotifier {
-  AuthController(this._auth, this._users) {
+  AuthController(this._auth, this._users, {AnalyticsService? analytics})
+      : _analytics = analytics ?? AnalyticsService() {
     _sub = _auth.authStateChanges.listen(_onAuthChanged);
   }
 
   final AuthService _auth;
   final UserRepository _users;
+  final AnalyticsService _analytics;
   StreamSubscription<User?>? _sub;
 
   AppUser? user;
@@ -49,6 +52,7 @@ class AuthController extends ChangeNotifier {
     _setBusy(true);
     try {
       await _auth.signIn(email, password);
+      unawaited(_analytics.log('login', module: 'auth'));
       return null;
     } catch (e) {
       return AuthService.friendlyError(e);
@@ -74,6 +78,7 @@ class AuthController extends ChangeNotifier {
       );
       initializing = false;
       notifyListeners();
+      unawaited(_analytics.log('register', module: 'auth'));
       return null;
     } catch (e) {
       return AuthService.friendlyError(e);
@@ -113,6 +118,8 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    // Se registra antes de cerrar la sesión: la escritura necesita el token.
+    await _analytics.log('logout', module: 'auth');
     await _auth.signOut();
     user = null;
     notifyListeners();

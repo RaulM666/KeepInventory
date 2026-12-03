@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../controllers/auth_controller.dart';
 import '../models/app_user.dart';
 import '../repositories/user_repository.dart';
+import '../services/analytics_service.dart';
 import '../services/firestore_service.dart';
 import '../utils/constants.dart';
 import '../utils/ui.dart';
@@ -18,6 +19,7 @@ class UsersAdminView extends StatefulWidget {
 
 class _UsersAdminViewState extends State<UsersAdminView> {
   final _repo = UserRepository(FirestoreService());
+  final _analytics = AnalyticsService();
   List<AppUser> _users = [];
   bool _loading = true;
   String? _error;
@@ -56,6 +58,7 @@ class _UsersAdminViewState extends State<UsersAdminView> {
     try {
       await _repo.setRole(u.uid, role);
       if (!mounted) return;
+      _analytics.log('role_changed', module: 'users', data: {'role': role});
       showMessage(context, 'Rol actualizado.');
       _load();
     } catch (_) {

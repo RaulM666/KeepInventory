@@ -7,6 +7,7 @@ import '../controllers/auth_controller.dart';
 import '../controllers/product_controller.dart';
 import '../models/catalog_item.dart';
 import '../models/product.dart';
+import '../services/analytics_service.dart';
 import '../services/api_service.dart';
 import '../utils/constants.dart';
 import '../utils/ui.dart';
@@ -24,6 +25,7 @@ class CatalogApiView extends StatefulWidget {
 
 class _CatalogApiViewState extends State<CatalogApiView> {
   final _api = ApiService();
+  final _analytics = AnalyticsService();
   List<CatalogItem> _items = [];
   bool _loading = true;
   String? _error;
@@ -42,6 +44,7 @@ class _CatalogApiViewState extends State<CatalogApiView> {
     try {
       final list = await _api.getProducts(limit: 20);
       if (mounted) setState(() => _items = list);
+      _analytics.log('catalog_viewed', module: 'catalog');
     } on TimeoutException {
       if (mounted) setState(() => _error = 'Tiempo de espera agotado. Revisa tu conexión.');
     } on ApiException catch (e) {
@@ -92,6 +95,7 @@ class _CatalogApiViewState extends State<CatalogApiView> {
         default:
           r = await _api.deleteProduct(item.id);
       }
+      _analytics.log('api_call', module: 'catalog', data: {'method': method});
       if (!mounted) return;
       await showDialog<void>(
         context: context,

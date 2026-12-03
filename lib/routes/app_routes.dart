@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/product.dart';
 import '../views/catalog_api_view.dart';
 import '../views/forgot_password_view.dart';
+import '../views/metrics_view.dart';
 import '../views/product_form_view.dart';
 import '../views/products_view.dart';
 import '../views/profile_view.dart';
@@ -21,6 +22,7 @@ class AppRoutes {
   static const productForm = '/products/form';
   static const catalog = '/catalog';
   static const users = '/users';
+  static const metrics = '/metrics';
   static const profile = '/profile';
   static const settings = '/settings';
 
@@ -37,6 +39,8 @@ class AppRoutes {
             const ProtectedRoute(adminOnly: true, child: CatalogApiView()),
         users: (_) =>
             const ProtectedRoute(adminOnly: true, child: UsersAdminView()),
+        metrics: (_) =>
+            const ProtectedRoute(adminOnly: true, child: MetricsView()),
         profile: (_) => const ProtectedRoute(child: ProfileView()),
         settings: (_) => const ProtectedRoute(child: SettingsView()),
       };

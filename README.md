@@ -9,6 +9,7 @@ Aplicación móvil de **control de inventario** desarrollada en **Flutter (Dart)
 - Persistencia **local** (SQLite + SharedPreferences) y **remota** (Cloud Firestore), con modo sin conexión.
 - Consumo de API REST (GET, POST, PUT, PATCH, DELETE) en el módulo "Catálogo API".
 - Perfil, configuración (modo oscuro) y gestión de usuarios (solo Administrador).
+- **Analítica**: registro de eventos de uso en Firestore (`analytics_events`) y pantalla **Métricas** (solo Administrador) con eventos, usuarios activos y uso por módulo.
 
 ## Permisos por rol
 | Acción | Usuario | Administrador |
@@ -17,6 +18,7 @@ Aplicación móvil de **control de inventario** desarrollada en **Flutter (Dart)
 | Eliminar productos | ✖ | ✔ |
 | Catálogo API | ✖ | ✔ |
 | Gestionar usuarios y roles | ✖ | ✔ |
+| Ver métricas de uso | ✖ | ✔ |
 | Editar su perfil | ✔ | ✔ |
 
 ## Arquitectura
@@ -34,6 +36,20 @@ lib/
 └── routes/                # mapa de navegación y rutas protegidas
 ```
 Flujo: `views → controllers → repositories → services → Firebase / SQLite / API`.
+
+## Analítica y métricas
+Los eventos de uso se guardan en la colección `analytics_events` de Firestore
+(`uid`, `event`, `module`, `data`, `createdAt` con la hora del servidor). El
+registro es tolerante a fallos: si la escritura falla, la app continúa.
+
+- Servicio: `lib/services/analytics_service.dart` (`log` y `summary`).
+- Pantalla: `lib/views/metrics_view.dart`, ruta `/metrics` protegida para el rol
+  Administrador y accesible desde el menú lateral.
+- Eventos: `login`, `logout`, `register`, `product_created`, `product_updated`,
+  `product_deleted`, `catalog_viewed`, `api_call` y `role_changed`.
+
+Requiere publicar el bloque `analytics_events` de `firestore.rules` (cada usuario
+crea sus propios eventos y solo el administrador puede leerlos).
 
 ## Cómo ejecutarlo (Android Studio)
 1. Instala Flutter y Android Studio (con los plugins Flutter y Dart).

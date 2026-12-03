@@ -34,5 +34,13 @@ service cloud.firestore {
       allow create, update: if signedIn();
       allow delete: if isAdmin();
     }
+
+    // Analitica: cada usuario registra sus propios eventos; solo el admin lee
+    // el resumen completo. Los eventos no se modifican ni se borran.
+    match /analytics_events/{eventId} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
   }
 }

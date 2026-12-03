@@ -212,7 +212,7 @@ class _ProductFormViewState extends State<ProductFormView> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: DropdownButtonFormField<String>(
-                        value: _category,
+                        initialValue: _category,
                         isExpanded: true,
                         decoration: const InputDecoration(labelText: 'Categoría'),
                         items: AppConstants.categories

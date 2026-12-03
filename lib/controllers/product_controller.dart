@@ -3,11 +3,15 @@ import 'package:flutter/foundation.dart';
 import '../models/app_user.dart';
 import '../models/product.dart';
 import '../repositories/product_repository.dart';
+import '../services/analytics_service.dart';
 
 /// Controlador del inventario: estado de la lista y operaciones CRUD.
 class ProductController extends ChangeNotifier {
-  ProductController(this._repo);
+  ProductController(this._repo, {AnalyticsService? analytics})
+      : _analytics = analytics ?? AnalyticsService();
+
   final ProductRepository _repo;
+  final AnalyticsService _analytics;
 
   List<Product> _all = [];
   bool loading = false;
@@ -50,10 +54,16 @@ class ProductController extends ChangeNotifier {
 
   /// CREATE / UPDATE. Devuelve el mensaje que se mostrará al usuario.
   Future<String> save(Product p) async {
+    final isNew = !_all.any((x) => x.id == p.id);
     final synced = await _repo.save(p);
     _all = await _repo.localAll();
     offline = !synced;
     notifyListeners();
+    _analytics.log(
+      isNew ? 'product_created' : 'product_updated',
+      module: 'products',
+      data: {'category': p.category},
+    );
     return synced
         ? 'Producto guardado correctamente.'
         : 'Guardado en el dispositivo. Se sincronizará cuando haya conexión.';
@@ -67,5 +77,6 @@ class ProductController extends ChangeNotifier {
     await _repo.delete(p.id);
     _all = _all.where((x) => x.id != p.id).toList();
     notifyListeners();
+    _analytics.log('product_deleted', module: 'products');
   }
 }

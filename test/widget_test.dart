@@ -1,30 +1,43 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:keep_inventory/main.dart';
+import 'package:keep_inventory/widgets/primary_button.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  Widget wrap(Widget child) =>
+      MaterialApp(home: Scaffold(body: child));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('PrimaryButton muestra el texto y responde al toque',
+      (WidgetTester tester) async {
+    var pressed = 0;
+    await tester.pumpWidget(
+      wrap(PrimaryButton(text: 'Guardar', onPressed: () => pressed++)),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    expect(find.text('Guardar'), findsOneWidget);
+
+    await tester.tap(find.text('Guardar'));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(pressed, 1);
+  });
+
+  testWidgets('PrimaryButton se deshabilita mientras carga',
+      (WidgetTester tester) async {
+    var pressed = 0;
+    await tester.pumpWidget(
+      wrap(
+        PrimaryButton(
+          text: 'Guardar',
+          loading: true,
+          onPressed: () => pressed++,
+        ),
+      ),
+    );
+
+    // Mientras carga, el botón queda deshabilitado y muestra el indicador.
+    final button = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
+    expect(button.onPressed, isNull);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(pressed, 0);
   });
 }

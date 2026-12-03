@@ -94,6 +94,12 @@ class _HomeViewState extends State<HomeView> {
                   title: const Text('Usuarios'),
                   onTap: () => _go(AppRoutes.users),
                 ),
+              if (user.canManageUsers)
+                ListTile(
+                  leading: const Icon(Icons.insights_outlined),
+                  title: const Text('Métricas'),
+                  onTap: () => _go(AppRoutes.metrics),
+                ),
               const Divider(),
               ListTile(
                 leading: const Icon(Icons.person_outline),
