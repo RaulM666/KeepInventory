@@ -11,6 +11,21 @@ Aplicación móvil de **control de inventario** desarrollada en **Flutter (Dart)
 - Perfil, configuración (modo oscuro) y gestión de usuarios (solo Administrador).
 - **Analítica**: registro de eventos de uso en Firestore (`analytics_events`) y pantalla **Métricas** (solo Administrador) con eventos, usuarios activos y uso por módulo.
 
+## Descargar e instalar la APK
+
+APK de release lista para instalar en **Android 7.0 o superior**:
+
+**[Descargar app-release.apk](https://github.com/RaulM666/KeepInventory/releases/download/v1.0.0/app-release.apk)** · [Ver release v1.0.0](https://github.com/RaulM666/KeepInventory/releases/tag/v1.0.0)
+
+| Dato | Valor |
+|---|---|
+| Tamaño | 56,518,211 bytes (53.9 MB) |
+| Fecha de compilación | 03/12/2026 |
+| SHA-256 | `0B46A6B444E56804804F71255D56C0A50C74CA2C077D24526514B29475EC729C` |
+| Firma | Clave de depuración de Flutter (válida para instalar y demostrar; para Google Play se requiere una clave propia) |
+
+Para instalarla: descarga el archivo en el teléfono, ábrelo desde el administrador de archivos y acepta la instalación de orígenes desconocidos cuando Android lo solicite.
+
 ## Permisos por rol
 | Acción | Usuario | Administrador |
 |---|:-:|:-:|
